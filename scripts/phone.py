@@ -14,7 +14,7 @@ def labels():
     adb("shell","uiautomator","dump","/sdcard/window.xml")
     xml=adb("exec-out","cat","/sdcard/window.xml")
     (folder/"latest.xml").write_text(xml)
-    return {e.get(k):e.get("bounds") for e in ET.fromstring(xml).iter("node") for k in ("text","content-desc") if e.get(k)}
+    return {e.get(k):e.get("bounds") for e in ET.fromstring(xml).iter("node") for k in ("text","content-desc","hint") if e.get(k)}
 def find(name,partial=False):
     for i in range(7):
         found=labels()
@@ -24,7 +24,7 @@ def find(name,partial=False):
             time.sleep(1)
             continue
         for s,bounds in found.items():
-            if s==name or (partial and name in s):
+            if s.casefold()==name.casefold() or (partial and name.casefold() in s.casefold()):
                 print("Found",s,flush=True)
                 return list(map(int,re.findall(r'\d+',bounds)))
         time.sleep(.6)

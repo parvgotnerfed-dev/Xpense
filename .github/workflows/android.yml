@@ -25,7 +25,8 @@ jobs:
           path: app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Sign a disposable copy for emulator checks
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --out /tmp/phone.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          keytool -genkeypair -keystore /tmp/emulator.jks -storepass android -keypass android -alias test -dname "CN=Emulator" -keyalg RSA -validity 2
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "/tmp/emulator.jks" --ks-pass pass:android --out /tmp/phone.apk app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
