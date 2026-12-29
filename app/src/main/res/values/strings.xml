@@ -1,9 +1,0 @@
-<resources>
-    <string name="amount_format">₹ %1$s%2$s</string>
-    <string name="dated_value">%1$s  ·  %2$s</string>
-    <string name="choice_value">%1$s  ·  %2$s  ▾</string>
-    <string name="fetching">Checking rate…</string>
-    <string name="no_save">Couldn’t cache rate. Enter it manually.</string>
-    <string name="offline">Offline or unavailable · saved rate %1$s</string>
-    <string name="manual">No rate available. Enter your rate above.</string>
-</resources>

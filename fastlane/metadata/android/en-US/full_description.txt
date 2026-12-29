@@ -1,7 +1,0 @@
-Enter a rupee amount, choose a category and tap Add. A one-tile widget opens the same keypad. Bean the cat checks in when you miss a day or run ahead of your budget. No-spend days count too.
-
-See a spending calendar, category totals and monthly summaries. Optional tools handle equal bill splits, a calculator, loans, subscriptions, trials and converting travel purchases to INR. Keep the original currency and dated quote.
-
-Capture is off by default. You can allow notification access for supported UPI, banking and SMS alerts. Possible duplicates stay in History until you decide. Reminders are subject to Android battery management.
-
-No login, ads or tracking. The app only connects when you request an exchange rate. You can also enter rates offline, enable a system authentication prompt and transfer your records using a passphrase-encrypted file.

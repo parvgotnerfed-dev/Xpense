@@ -1,0 +1,57 @@
+name: Publish signed Xpense 1.0.0
+on:
+  push:
+    branches: [publish-v1.0.0]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check final signed package
+        run: |
+          cat packages/part-* | gzip -dc > /tmp/phone.apk
+          echo "ab6243fe64df08b242c3ca2d69887fae66cae9e102300b14d7db003b6cab55a3  /tmp/phone.apk" | sha256sum -c -
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 scripts/phone.py /tmp/phone.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone
+          path: screenshots/
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    if: github.repository_id == '1516443433'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the signed APK and publish the exact tested source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat packages/part-* | gzip -dc > Xpense-1.0.0.apk
+          echo "ab6243fe64df08b242c3ca2d69887fae66cae9e102300b14d7db003b6cab55a3  Xpense-1.0.0.apk" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose --print-certs Xpense-1.0.0.apk | tee cert.txt
+          grep -iq 'certificate SHA-256 digest: 40df0027121fcbc23ddfaf58bc6f83a602addd2eb7f76fc55a2b2b08736389fd' cert.txt
+          gh release create v1.0.0 Xpense-1.0.0.apk SHA256SUMS --target 9198030d641734c55e7c0f517694550196419b74 --title "Xpense 1.0.0" --notes-file release.md
+          gh release view v1.0.0 --json url,assets,tagName

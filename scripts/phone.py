@@ -31,6 +31,7 @@ def find(name,partial=False):
     raise AssertionError((name,found))
 def tap(name,partial=False):
     x,y,r,b=find(name,partial)
+    print("tap",name,x,y,r,b,flush=True)
     adb("shell","input","tap",(x+r)//2,(y+b)//2)
     time.sleep(.4)
 def tap_field():
@@ -50,13 +51,29 @@ def launch():
     time.sleep(1)
 try:
     import sys
+    time.sleep(8)
     adb("install","-r",sys.argv[1] if len(sys.argv)>1 else "app/build/outputs/apk/debug/app-debug.apk")
     launch()
     find("Add Xpense")
     screen("home")
     tap("5")
+    state=labels()
+    print("Keypad",state,flush=True)
+    if "Amount in rupees 0" in state:
+        print("Key press not received, retrying once",flush=True)
+        tap("5")
+    find("Amount in rupees 5")
     tap("Food")
+    def selected():
+        labels()
+        return any(e.get("content-desc")=="Food" and e.get("selected")=="true" for e in ET.parse(folder/"latest.xml").iter("node"))
+    if not selected():
+        tap("Food")
+    assert selected(),"Category selection did not stick"
+    screen("entry")
     tap("Add")
+    find("Amount in rupees 0")
+    screen("after-add")
     tap("History")
     find("₹5",True)
     screen("history")
@@ -70,7 +87,9 @@ try:
     screen("budget")
     tap_field()
     adb("shell","input","text","4")
-    adb("shell","input","keyevent","4")
+    if "mInputShown=true" in adb("shell","dumpsys","input_method"):
+        adb("shell","input","keyevent","4")
+    screen("budget-entry")
     tap("Save")
     find("Slow down",True)
     screen("warning")
@@ -117,4 +136,5 @@ try:
     print("Smoke test passed")
 finally:
     screen("last")
+    print(adb("logcat","-d","-s","AndroidRuntime:E","SQLiteLog:E","SQLiteDatabase:E")[-2000:])
     print(adb("logcat","-d","-b","crash")[-4000:])
