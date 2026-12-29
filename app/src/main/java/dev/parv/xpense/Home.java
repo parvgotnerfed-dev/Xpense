@@ -30,6 +30,8 @@ final class Home {
         strip.setFillViewport(true);
         grid=a.row();strip.addView(grid);
         a.add(body,strip);categoriesGrid();
+        if(a.book.categories().size()>(a.scale()>1.45?4:a.width()<350||a.scale()>1.15?6:8))
+            strip.setHorizontalScrollBarEnabled(true);
         a.space(body,a.compact()?10:18);
         LinearLayout pad=a.col();pad.setBackground(a.round(a.surface,28));a.pad(pad,6,4);
         for(int i=0;i<4;i++){
@@ -63,7 +65,13 @@ final class Home {
             Expense expense=new Expense(uid(),LocalDate.now(),value,cat.id(),"",false,cat.treat(),"",time,"","","",0,"","");
             a.save(b->b.log(expense),"Added to "+cat.name(),()->{amount="";selected="";});
         }));
-        add.setCornerRadius(a.dp(28));a.add(body,add);
+        add.setCornerRadius(a.dp(28));        a.add(body,add);
+        // Distribute extra height on tall screens while retaining scroll on compact devices.
+        a.scroller.setFillViewport(true);
+        a.body.addView(new Space(a),0,new LinearLayout.LayoutParams(FILL,0,0.2f));
+        a.body.addView(new Space(a),2,new LinearLayout.LayoutParams(FILL,0,0.25f));
+        a.body.addView(new Space(a),6,new LinearLayout.LayoutParams(FILL,0,0.3f));
+        a.body.addView(new Space(a),8,new LinearLayout.LayoutParams(FILL,0,0.25f));
     }
     void update(){
         String value=amount.isEmpty()?"0":amount;

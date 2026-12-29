@@ -72,6 +72,9 @@ final class Reminders {
         if(keys.isEmpty()){ n.cancel(id);ledger.settings.edit().remove(key).apply();return; }
         Collections.sort(keys);
         String token=Capture.digest((daily?LocalDate.now().toString():"")+keys);
+        // Updating a batch after each answer must not alert the user again.
+        boolean silent=id==REVIEW && LocalDate.now().toString().equals(ledger.settings.getString("reviewDay",""));
+        if(silent){if(!token.equals(ledger.settings.getString(key,"")))n.cancel(id);return;}
         if(!send||!allowed(c)||token.equals(ledger.settings.getString(key,"")))return;
         n.createNotificationChannel(new NotificationChannel(CHANNEL,"Reminders and reviews",NotificationManager.IMPORTANCE_DEFAULT));
         boolean protect=ledger.locked();
@@ -80,7 +83,10 @@ final class Reminders {
             .setContentText(protect?"Unlock Xpense to check in.":body)
             .setVisibility(Notification.VISIBILITY_SECRET).setContentIntent(open(c,id,tab))
             .setAutoCancel(true).setOnlyAlertOnce(!daily).build();
-        try{n.notify(id,note);ledger.settings.edit().putString(key,token).apply();}
+        try{n.notify(id,note);
+            SharedPreferences.Editor update=ledger.settings.edit().putString(key,token);
+            if(id==REVIEW)update.putString("reviewDay",LocalDate.now().toString());
+            update.apply();}
         catch(SecurityException ignored){}
     }
 }

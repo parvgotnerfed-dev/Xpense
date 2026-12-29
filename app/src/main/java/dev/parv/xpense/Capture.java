@@ -10,7 +10,7 @@ import static dev.parv.xpense.Book.*;
 /** Pure, conservative Indian payment notification classifier. Never persists message bodies. */
 final class Capture {
     private static Pattern p(String regex){return Pattern.compile(regex,Pattern.CASE_INSENSITIVE);}
-    private static final Pattern IGNORE=p("\\b(?:otps?|o[. ]t[. ]p|one[ -]?time|verification|authentication|passcode|pin|declined?|fail(?:ed|ure)?|unsuccessful|error|denied|cancel(?:led|ed)?|could not|cannot|unable|rejected|revers(?:al|ed)|refund\\w*|cash[ -]?back|promo\\w*|coupons?|offers?|reward\\w*|discount|win|congratulations|earn|sale|save|requests?|collect|pending|processing|initiated|scheduled|upcoming|mandate|autopay reminder|due|reminder|will be|to be|not debited|attempt\\w*|unsuccessful|received|deposited|incoming|added to|credited to (?:your|you)|you got)\\b|\\b(?:not|never)\\s+(?:sent|paid|successful|completed)|\\bpay\\s+(?:rs|inr|₹)");
+    private static final Pattern IGNORE=p("\\b(?:otps?|o[. ]t[. ]p|one[ -]?time|unsent|declining|incomplete|dispute|reversal|chargeback|redeem|promo|discounted|benefits?|voucher|bounced|suspended|expired|cash back|cash-back|pay now|prizes?|unsuccessfully|debit will|has not been|not been|was not|failed to|couldn.t|reverted|returned|on hold|did not|wasn.t|authori[sz]ation|bonus|coupon|verification|authentication|passcode|pin|declined?|fail(?:ed|ure)?|unsuccessful|error|denied|cancel(?:led|ed)?|could not|cannot|unable|rejected|revers(?:al|ed)|refund\\w*|cash[ -]?back|promo\\w*|coupons?|offers?|reward\\w*|discount|win|congratulations|earn|sale|save|requests?|collect|pending|processing|initiated|scheduled|upcoming|mandate|autopay reminder|due|reminder|will be|to be|not debited|attempt\\w*|unsuccessful|received|deposited|incoming|added to|credited to (?:your|you)|you got)\\b|\\b(?:not|never)\\s+(?:sent|paid|successful|completed)|\\bpay\\s+(?:rs|inr|₹)");
     private static final Pattern OUT=p("\\b(?:debited|spent|paid|sent|transferred|withdrawn|purchase(?:d)?|payment (?:of .*? )?(?:successful|complete[d]?))\\b");
     private static final Pattern AMOUNT=p("(?:₹|\\b(?:inr|rs\\.?))\\s*[:.-]?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)(?![\\d.][0-9])");
     private static final Pattern REF=p("\\b(?:utr|rrn|(?:upi|txn|transaction)\\s*(?:ref(?:erence)?|id|no)|ref(?:erence)?)\\s*(?:no\\.?|number|id)?\\s*[:#./-]?\\s*([0-9a-z]{8,36})\\b");
@@ -35,6 +35,8 @@ final class Capture {
         if(text.toLowerCase(Locale.ROOT).contains("credited") &&
                 (!outgoing||!p("\\bdebited\\b.{0,100}\\b(?:beneficiary|to|and)\\b.{0,80}\\bcredited\\b").matcher(text).find()))return null;
         if(!outgoing || (!known&&!FINANCE.matcher(text).find()))return null;
+        if(p("\\b(?:sent to you|paid to you|paid you|sent you|transferred to your|credited|received from)\\b").matcher(text).find()
+                && !p("\\bdebited\\b").matcher(text).find())return null;
         Matcher amount=AMOUNT.matcher(text);
         Long value=null;
         boolean unsure=false;

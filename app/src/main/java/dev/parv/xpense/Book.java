@@ -144,7 +144,7 @@ final class Book {
             }
             if(r instanceof Quote q){digits(q.iso);rate(q.price);date(q.date);valid(q.id.equals("fx"+q.iso));}
             if(r instanceof Pending p){date(p.date);valid(p.amount>0 && !p.hash.isEmpty());name(p.source);}
-            if(r instanceof Receipt x)valid(x.amount>0);
+            if(r instanceof Receipt x)valid(x.amount>0 && x.id.startsWith("seen") && x.id.length()>4);
         }
         for(Zero z:all(Zero.class))valid(!used.contains(z.date));
     }

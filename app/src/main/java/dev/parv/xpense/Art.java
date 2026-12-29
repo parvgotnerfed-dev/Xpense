@@ -39,6 +39,8 @@ final class Art extends Drawable {
     final Path path;
     Art(int i,int color){path=PathParser.createPathFromPathData(paths[i]);p.setColor(color);
         p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeWidth(1.85f);}
+    public int getIntrinsicWidth(){return 24;}
+    public int getIntrinsicHeight(){return 24;}
     public void draw(Canvas c){Rect r=getBounds();c.save();c.translate(r.left,r.top);c.scale(r.width()/24f,r.height()/24f);c.drawPath(path,p);c.restore();}
     public void setAlpha(int a){p.setAlpha(a);}
     public void setColorFilter(ColorFilter f){p.setColorFilter(f);}

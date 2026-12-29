@@ -103,4 +103,38 @@ public class RulesTest {
         assertThrows(Exception.class,()->Vault.open(Arrays.copyOf(sealed,27),key));
         assertEquals(1500,((Expense)b.rows.get("x")).amount());
     }
+    @Test public void inboundAndPromotionVariants(){
+        for(String msg:new String[]{"Riya paid you ₹200","Rahul sent you ₹50","₹50 sent to you",
+                "UPI ₹99 has not been debited","₹10 debited and returned","Paid ₹70 and won a voucher",
+                "Paid ₹90 and get a discount","Received Rs 20 via UPI","Your OTP is 123456 for INR 25 paid to Z"})
+            assertNull(msg,parse(msg,2));
+    }
+    @Test public void unresolvedCapturePersistsAndDismissalSticks() throws Exception {
+        Book b=fresh(now);
+        Alert a=parse("Sent ₹30 to X and ₹50 to Y",1);
+        assertEquals(Decision.PENDING,ingest(b,a,zone));
+        Pending p=b.all(Pending.class).get(0);
+        Book restored=fresh(now);restored.put(Vault.decode(Vault.encode(p)));
+        assertEquals(Decision.IGNORE,ingest(restored,a,zone));
+        assertEquals(1,restored.all(Pending.class).size());
+        restored.remove(p.id());remember(restored,p.hash(),p.timestamp(),p.ref(),p.amount());
+        assertEquals(Decision.IGNORE,ingest(restored,a,zone));
+        assertEquals(0,restored.all(Expense.class).size());
+    }
+    @Test public void independentLimitAndZero(){
+        Book b=fresh(now.minusDays(2));YearMonth m=YearMonth.from(now);
+        b.put(new Limit(limitKey(m,"c1"),m,"c1",100));
+        b.put(new Limit(limitKey(m,""),m,"",1000));
+        b.nothing(now);b.log(item(200,true));b.validate();
+        assertEquals(0,b.all(Zero.class).size());assertTrue(b.hot(now));
+        b.drop(b.category("c1"));b.validate();
+        assertTrue(b.category("c1").hidden());assertEquals("Travel",b.category("c1").name());
+        b.remove("x");assertFalse(b.hot(now));assertTrue(b.missed(now));
+    }
+    @Test public void leapUnlockAndTrial(){
+        assertEquals(LocalDate.of(2024,2,29),LocalDate.of(2024,1,31).plusMonths(1));
+        Bill trial=new Bill("t","trial",900,now,29,2,true,false);
+        assertTrue(trial.dueBy(now.plusMonths(1)));assertFalse(trial.check().dueBy(now.plusMonths(1)));
+        assertFalse(trial.dueBy(now.minusDays(3)));
+    }
 }

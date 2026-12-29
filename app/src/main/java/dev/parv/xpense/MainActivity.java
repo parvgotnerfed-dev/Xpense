@@ -87,9 +87,16 @@ public final class MainActivity extends Ui {
     }
     protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
-        if(status==RESULT_OK&&data!=null&&data.getData()!=null&&(code==402||code==403)){
+        if(status==RESULT_OK&&data!=null&&data.getData()!=null&&"content".equals(data.getData().getScheme())&&(code==402||code==403)){
             options.uri=data.getData();options.importing=code==403;
             if(active&&open)options.resumeFile();
+        }
+    }
+    public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(request,permissions,results);
+        if(request==123){
+            if(active && open)render(true);
+            Reminders.run(getApplicationContext(),()->{});
         }
     }
     void auth(String title,Runnable success){
