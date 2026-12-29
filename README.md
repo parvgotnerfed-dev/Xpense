@@ -4,6 +4,13 @@ Track INR spending offline. Enter an amount, tap a category and hit **Add**. The
 
 [Get the APK](https://github.com/parvgotnerfed-dev/Xpense/releases/latest) · [Privacy policy](app/src/main/assets/PRIVACY.md) · [Terms of service](app/src/main/assets/TERMS.md) · [Phone test checklist](TESTING.md)
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="23%" alt="Quick entry with Food selected">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="23%" alt="Monthly insights and spending calendar">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="23%" alt="Bean checks in when spending is high">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="23%" alt="An equal bill split">
+</p>
+
 ## Daily use
 
 - **Add Xpense** uses Indian digit grouping. Hold backspace to clear. The pencil manages categories. Long-press a category to edit it or swipe sideways for additional categories. Deletion keeps old entries readable.

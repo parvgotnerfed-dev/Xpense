@@ -2,6 +2,12 @@
 
 Use synthetic entries and a spare phone or disposable emulator for tests that change dates, authentication or installed builds. Keep a separate encrypted export before testing with any real records.
 
+## Version 1.0.0
+
+[The signed-APK check](https://github.com/parvgotnerfed-dev/Xpense/actions/runs/52507062548) ran on Android 15. It confirmed a ₹5 Food entry, persistence after force-stop and relaunch, a warning against a ₹4 budget, Bean’s reaction, category and settings screens, calculator entry transfer and the split result. It opened the loan, trial and travel forms. These checks cover only the exercised paths. Phone-specific checks below remain manual.
+
+The published APK has SHA-256 `ab6243fe64df08b242c3ca2d69887fae66cae9e102300b14d7db003b6cab55a3`. The thirteen local JUnit tests passed. Android lint reported no issues.
+
 ## Automated checks
 
 ```sh
