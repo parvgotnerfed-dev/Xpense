@@ -78,7 +78,7 @@ final class Home {
         int dot=value.indexOf('.');String head=dot<0?value:value.substring(0,dot);
         StringBuilder s=new StringBuilder(head);
         for(int i=s.length()-3;i>0;i-=2)s.insert(i,',');
-        display.setText("₹ "+s+(dot<0?"":value.substring(dot)));
+        display.setText(a.getString(R.string.amount_format,s,dot<0?"":value.substring(dot)));
         display.setTextColor(amount.isEmpty()?a.muted:a.ink);display.setContentDescription("Amount in rupees "+value);
     }
     void categoriesGrid(){

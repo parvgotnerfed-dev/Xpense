@@ -125,13 +125,13 @@ final class Tools {
         iso.after=k->cached.run();cached.run();
         var refresh=a.button("Update rate",false,()->{});
         refresh.setOnClickListener(v->{
-            String code=iso.key;refresh.setEnabled(false);status.setText("Checking rate…");
+            String code=iso.key;refresh.setEnabled(false);status.setText(R.string.fetching);
             new Thread(()->{
                 try{
                     Quote q=request(code);
                     Ledger.io.execute(()->{
                         try{a.db.edit(b->b.put(q));}
-                        catch(Exception ex){a.runOnUiThread(()->{refresh.setEnabled(true);status.setText("Couldn’t cache rate. Enter it manually.");});return;}
+                        catch(Exception ex){a.runOnUiThread(()->{refresh.setEnabled(true);status.setText(R.string.no_save);});return;}
                         a.runOnUiThread(()->{refresh.setEnabled(true);if(iso.key.equals(code))cached.run();});
                     });
                 }catch(Exception ex){
@@ -139,8 +139,8 @@ final class Tools {
                         refresh.setEnabled(true);
                         if(!iso.key.equals(code))return;
                         Quote q=loaded[0];
-                        if(q!=null){price.setText(q.price());status.setText("Offline or unavailable · saved rate "+q.date());}
-                        else status.setText("No rate available. Enter your rate above.");
+                        if(q!=null){price.setText(q.price());status.setText(a.getString(R.string.offline,q.date().toString()));}
+                        else status.setText(R.string.manual);
                     });
                 }
             },"rate").start();

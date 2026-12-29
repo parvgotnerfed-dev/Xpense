@@ -21,13 +21,13 @@ final class Ledger extends SQLiteOpenHelper {
         if(instance==null)instance=new Ledger(c.getApplicationContext());
         return instance;
     }
-    final Context context;
+    final android.app.Application context;
     final SharedPreferences settings;
     volatile Book snapshot;
     volatile Runnable changed;
     Ledger(Context c){
         super(c,"xpense.db",null,1,db->{throw new SQLiteException("Database requires recovery");});
-        context=c;settings=c.getSharedPreferences("device",0);
+        context=(android.app.Application)c.getApplicationContext();settings=c.getSharedPreferences("device",0);
     }
     public void onCreate(SQLiteDatabase db){
         db.execSQL("CREATE TABLE ledger (id TEXT PRIMARY KEY, data BLOB NOT NULL)");

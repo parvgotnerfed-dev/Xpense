@@ -173,7 +173,7 @@ final class Reports {
         List<Expense> list=a.book.month(month);
         BigInteger sum=total(list);
         LinearLayout hero=a.card(a.body);a.detail(hero,"Total spent");a.add(hero,a.text(rs(sum),32,a.ink,true));
-        a.detail(hero,list.size()+" purchases   ·   "+a.book.streak(today)+" day logging streak");
+        a.detail(hero,list.size()+(list.size()==1?" purchase   ·   ":" purchases   ·   ")+a.book.streak(today)+" day logging streak");
         Map<String,BigInteger> groups=new LinkedHashMap<>();
         Map<LocalDate,BigInteger> daily=new HashMap<>();
         for(Expense e:list){
@@ -194,7 +194,8 @@ final class Reports {
             int days=month.equals(YearMonth.now())?today.getDayOfMonth():month.lengthOfMonth();
             a.label(graph,"Daily average  ·  "+rs(sum.divide(BigInteger.valueOf(days))));
             BigInteger prev=total(a.book.month(month.minusMonths(1)));
-            if(prev.signum()>0)a.detail(graph,rs(sum.subtract(prev).abs())+(sum.compareTo(prev)<0?" less than":" more than")+" the previous full month.");
+            if(prev.signum()>0&&sum.equals(prev))a.detail(graph,"Same total as the previous full month.");
+            else if(prev.signum()>0)a.detail(graph,rs(sum.subtract(prev).abs())+(sum.compareTo(prev)<0?" less than":" more than")+" the previous full month.");
             a.detail(graph,"Largest category  ·  "+a.categoryName(order.get(0)));
         }else a.detail(a.body,"No spending logged this month.");
         LinearLayout cal=a.card(a.body);a.label(cal,"Spending calendar");a.detail(cal,"Tap or hold a day for details.");

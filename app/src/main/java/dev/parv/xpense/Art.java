@@ -50,6 +50,7 @@ final class Art extends Drawable {
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         final boolean sad;
         int ink=0xff492e40,cream=0xffffedce,ginger=0xfff4ac69;
+        public Bean(Context c){this(c,false);}
         Bean(Context c,boolean down){super(c);sad=down;setContentDescription(sad?"Bean looks sad":"Bean is smiling");}
         void fill(Canvas c,String path,int color){
             paint.setStyle(Paint.Style.FILL);paint.setColor(color);c.drawPath(PathParser.createPathFromPathData(path),paint);
@@ -68,7 +69,7 @@ final class Art extends Drawable {
             fill(c,"M40 45L42 23L58 35ZM140 45L138 23L122 35Z",0xffe88277);
             fill(c,"M30 73Q48 83 73 58Q90 37 107 58Q132 83 150 73Q148 111 90 111Q32 111 30 73Z",cream);
             fill(c,"M77 28L83 27L82 40Q80 43 77 28M87 26H94Q90 57 87 26M97 27L104 28Q100 48 97 27",0xffdf8951);
-            for(int x:new int[]{62,118}){
+            for(int x=62;x<=118;x+=56){
                 oval(c,x,69,5.8f,7.5f,ink);oval(c,x-1.5f,66,2,2,Color.WHITE);
                 oval(c,x+(x<90?-9:9),81,8,4,0xfff59a93);
             }

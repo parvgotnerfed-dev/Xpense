@@ -39,7 +39,7 @@ abstract class Ui extends AppCompatActivity {
     ScrollView scroller;
     final List<Dialog> dialogs=new ArrayList<>();
     final DateTimeFormatter dateFmt=DateTimeFormatter.ofPattern("d MMM uuuu",Locale.ENGLISH);
-    void init(Bundle state){
+    @Override protected void onCreate(Bundle state){
         db=Ledger.get(this);prefs=db.settings;
         int theme=prefs.getInt("theme",0);
         amoled=theme==3;
@@ -139,7 +139,7 @@ abstract class Ui extends AppCompatActivity {
         input.setSingleLine(true);input.setText(s);input.setTextColor(ink);input.setTextSize(16);
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(number?32:160)});
         input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        box.addView(input,new ViewGroup.LayoutParams(FILL,WRAP));space(l,8);add(l,box);space(l,6);return input;
+        box.addView(input,lp(FILL,WRAP));space(l,8);add(l,box);space(l,6);return input;
     }
     String value(EditText v){return v.getText().toString().trim();}
     MaterialCheckBox check(LinearLayout l,String title,boolean value){
@@ -188,7 +188,7 @@ abstract class Ui extends AppCompatActivity {
             value=start;MaterialButton b=button(hint+"  ·  "+dateFmt.format(start),false,()->{});
             b.setOnClickListener(v->{
                 DatePickerDialog d=new DatePickerDialog(Ui.this,(p,y,m,day)->{
-                    value=LocalDate.of(y,m+1,day);b.setText(hint+"  ·  "+dateFmt.format(value));
+                    value=LocalDate.of(y,m+1,day);b.setText(getString(R.string.dated_value,hint,dateFmt.format(value)));
                 },value.getYear(),value.getMonthValue()-1,value.getDayOfMonth());
                 d.getDatePicker().setMinDate(LocalDate.of(1900,1,1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli());
                 if(!future)d.getDatePicker().setMaxDate(System.currentTimeMillis());
@@ -207,7 +207,7 @@ abstract class Ui extends AppCompatActivity {
             b=button(title+"   ·   "+choices.get(initial)+"   ▾",false,()->{
                 show(new MaterialAlertDialogBuilder(Ui.this).setTitle(title)
                     .setSingleChoiceItems(names,keys.indexOf(key),(d,i)->{
-                        key=keys.get(i);b.setText(title+"   ·   "+names[i]+"   ▾");d.dismiss();after.accept(key);
+                        key=keys.get(i);b.setText(getString(R.string.choice_value,title,names[i]));d.dismiss();after.accept(key);
                     }).setNegativeButton("Cancel",null).create());
             });add(box,b);
         }

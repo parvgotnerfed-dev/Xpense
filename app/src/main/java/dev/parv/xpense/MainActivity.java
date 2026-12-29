@@ -36,7 +36,7 @@ public final class MainActivity extends Ui {
         }
     };
     protected void onCreate(Bundle saved){
-        init(saved);
+        super.onCreate(saved);
         open=!db.locked();
         biometric=new BiometricPrompt(this,ContextCompat.getMainExecutor(this),new BiometricPrompt.AuthenticationCallback(){
             public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){
